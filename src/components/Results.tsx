@@ -9,7 +9,7 @@ export function Results({ scene, campaignDone, weak, onContinue, onRetry, onMap 
       <h1 id="results-title">{campaignDone ? 'You can travel\nin Spanish.' : 'You spoke\nSpanish.'}</h1>
       <p className="intro">{weak ? 'This phrase will return soon for another try.' : 'A small win you can use today.'}</p>
       <div className="score-card"><span>+25</span><div><strong>Phrase XP</strong><small>{weak ? 'Practice queued' : 'New phrase remembered'}</small></div></div>
-      <div className="streak-card"><p>Today’s streak</p><strong>3 days</strong><div className="meter"><span /></div></div>
+      <div className="streak-card"><p>Quest progress</p><strong>{scene.number} / 4</strong><div className="meter"><span style={{ width: `${scene.number * 25}%` }} /></div></div>
       <div className="result-actions">
         <button type="button" className="secondary-action" onClick={onRetry}>Retry scene</button>
         <button type="button" className="primary-action" onClick={onContinue}>{campaignDone ? 'Quest map' : 'Next mission'}</button>

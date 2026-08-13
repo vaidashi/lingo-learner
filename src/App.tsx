@@ -5,7 +5,7 @@ import { OfflineStatus } from './components/OfflineStatus'
 import { QuestMap } from './components/QuestMap'
 import { Replay } from './components/Replay'
 import { Results } from './components/Results'
-import { findPhrase, phrases, scenes } from './data/curriculum'
+import { findPhrase, phrases, scenes, vocabulary } from './data/curriculum'
 import { completeScene, loadProgress, recordAnswer, saveProgress, type Progress } from './lib/progress'
 
 type View = 'map' | 'lesson' | 'drill' | 'replay' | 'results'
@@ -61,7 +61,7 @@ export default function App() {
   const screen = view === 'map'
     ? <QuestMap scenes={scenes} progress={progress} onStart={begin} />
     : view === 'lesson'
-      ? <Lesson scene={scene} phrase={phrase} phrases={phrases.filter((item) => item.scene === scene.id)} onDrill={() => setView('drill')} onMap={() => setView('map')} />
+      ? <Lesson scene={scene} phrase={phrase} phrases={phrases.filter((item) => item.scene === scene.id)} vocabulary={vocabulary.filter((item) => item.scene === scene.id)} onDrill={() => setView('drill')} onMap={() => setView('map')} />
       : view === 'drill'
         ? <Drill scene={scene} phrase={phrase} alternatives={phrases} onComplete={finishDrill} onBack={() => setView('lesson')} />
         : view === 'replay'
