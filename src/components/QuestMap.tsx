@@ -4,6 +4,8 @@ import type { Progress } from '../lib/progress'
 type QuestMapProps = { scenes: Scene[]; progress: Progress; onStart: (scene: Scene) => void }
 
 export function QuestMap({ scenes, progress, onStart }: QuestMapProps) {
+  const currentScene = scenes.find((scene) => scene.id === progress.currentScene) ?? scenes[0]
+
   return (
     <section className="screen map-screen" aria-labelledby="map-title">
       <p className="eyebrow">Starter quest · 01 / 04</p>
@@ -12,7 +14,7 @@ export function QuestMap({ scenes, progress, onStart }: QuestMapProps) {
       <div className="quest-list" aria-label="Campaign scenes">
         {scenes.map((scene) => {
           const complete = progress.completedScenes.includes(scene.id)
-          const available = scene.number <= scenes.find((item) => item.id === progress.currentScene)!.number
+          const available = scene.number <= currentScene.number
           return (
             <button key={scene.id} type="button" className={`quest-card ${available ? 'available' : 'preview'}`} disabled={!available} onClick={() => onStart(scene)}>
               <span className="quest-number">{String(scene.number).padStart(2, '0')}</span>
@@ -23,7 +25,7 @@ export function QuestMap({ scenes, progress, onStart }: QuestMapProps) {
         })}
       </div>
       <p className="course-note">Level 1 · 50 essential words & phrases</p>
-      <button className="primary-action" type="button" onClick={() => onStart(scenes.find((scene) => scene.id === progress.currentScene)!)}>Start quest</button>
+      <button className="primary-action" type="button" onClick={() => onStart(currentScene)}>Start quest</button>
       <p className="planned-preview">Level 2 and 3 are planned previews—not locked content.</p>
     </section>
   )

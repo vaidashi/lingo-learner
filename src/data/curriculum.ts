@@ -19,7 +19,6 @@ export type Scene = {
   subtitle: string
   dialogue: Array<{ speaker: string; spanish: string; english: string }>
   phraseIds: string[]
-  drillItemId: string
 }
 
 const items = (scene: SceneId, pairs: Array<[string, string, string]>): VocabularyItem[] =>
@@ -63,11 +62,13 @@ export const phrases: Phrase[] = [
   { id: 'phrase.talla_grande', scene: 'shopping', spanish: '¿Tiene una talla grande?', english: 'Do you have a large size?', prompt: 'Ask for a size' },
 ]
 
+const phraseIdsFor = (scene: SceneId) => phrases.filter((phrase) => phrase.scene === scene).map((phrase) => phrase.id)
+
 export const scenes: Scene[] = [
-  { id: 'greetings', number: 1, title: 'Say hello like a local', subtitle: 'Arrive with confidence.', phraseIds: phrases.filter((phrase) => phrase.scene === 'greetings').map((phrase) => phrase.id), drillItemId: 'greetings.hola', dialogue: [{ speaker: 'You', spanish: 'Hola.', english: 'Hello.' }, { speaker: 'Local', spanish: '¡Hola! ¿Cómo estás?', english: 'Hi! How are you?' }, { speaker: 'You', spanish: 'Estoy bien, gracias.', english: 'I am well, thank you.' }] },
-  { id: 'cafe', number: 2, title: 'Order at the café', subtitle: 'Keep the conversation moving.', phraseIds: phrases.filter((phrase) => phrase.scene === 'cafe').map((phrase) => phrase.id), drillItemId: 'cafe.cafe', dialogue: [{ speaker: 'Barista', spanish: 'Buenos días.', english: 'Good morning.' }, { speaker: 'You', spanish: 'Un café, por favor.', english: 'A coffee, please.' }, { speaker: 'Barista', spanish: 'Claro. ¿Con leche?', english: 'Of course. With milk?' }] },
-  { id: 'directions', number: 3, title: 'Find your way', subtitle: 'Ask and understand simple directions.', phraseIds: phrases.filter((phrase) => phrase.scene === 'directions').map((phrase) => phrase.id), drillItemId: 'directions.bano', dialogue: [{ speaker: 'You', spanish: 'Perdón, ¿dónde está el baño?', english: 'Excuse me, where is the bathroom?' }, { speaker: 'Local', spanish: 'Todo recto y a la derecha.', english: 'Straight ahead and to the right.' }] },
-  { id: 'shopping', number: 4, title: 'Shop with ease', subtitle: 'Ask price, size, and payment questions.', phraseIds: phrases.filter((phrase) => phrase.scene === 'shopping').map((phrase) => phrase.id), drillItemId: 'shopping.cuanto', dialogue: [{ speaker: 'You', spanish: '¿Cuánto cuesta?', english: 'How much does it cost?' }, { speaker: 'Clerk', spanish: 'Veinte dólares.', english: 'Twenty dollars.' }, { speaker: 'You', spanish: '¿Acepta tarjeta?', english: 'Do you take cards?' }] },
+  { id: 'greetings', number: 1, title: 'Say hello like a local', subtitle: 'Arrive with confidence.', phraseIds: phraseIdsFor('greetings'), dialogue: [{ speaker: 'You', spanish: 'Hola.', english: 'Hello.' }, { speaker: 'Local', spanish: '¡Hola! ¿Cómo estás?', english: 'Hi! How are you?' }, { speaker: 'You', spanish: 'Estoy bien, gracias.', english: 'I am well, thank you.' }] },
+  { id: 'cafe', number: 2, title: 'Order at the café', subtitle: 'Keep the conversation moving.', phraseIds: phraseIdsFor('cafe'), dialogue: [{ speaker: 'Barista', spanish: 'Buenos días.', english: 'Good morning.' }, { speaker: 'You', spanish: 'Un café, por favor.', english: 'A coffee, please.' }, { speaker: 'Barista', spanish: 'Claro. ¿Con leche?', english: 'Of course. With milk?' }] },
+  { id: 'directions', number: 3, title: 'Find your way', subtitle: 'Ask and understand simple directions.', phraseIds: phraseIdsFor('directions'), dialogue: [{ speaker: 'You', spanish: 'Perdón, ¿dónde está el baño?', english: 'Excuse me, where is the bathroom?' }, { speaker: 'Local', spanish: 'Todo recto y a la derecha.', english: 'Straight ahead and to the right.' }] },
+  { id: 'shopping', number: 4, title: 'Shop with ease', subtitle: 'Ask price, size, and payment questions.', phraseIds: phraseIdsFor('shopping'), dialogue: [{ speaker: 'You', spanish: '¿Cuánto cuesta?', english: 'How much does it cost?' }, { speaker: 'Clerk', spanish: 'Veinte dólares.', english: 'Twenty dollars.' }, { speaker: 'You', spanish: '¿Acepta tarjeta?', english: 'Do you take cards?' }] },
 ]
 
 export const findPhrase = (id: string) => phrases.find((phrase) => phrase.id === id)

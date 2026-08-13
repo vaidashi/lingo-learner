@@ -4,7 +4,7 @@ import { Lesson } from './components/Lesson'
 import { OfflineStatus } from './components/OfflineStatus'
 import { QuestMap } from './components/QuestMap'
 import { Results } from './components/Results'
-import { findPhrase, scenes } from './data/curriculum'
+import { findPhrase, phrases, scenes } from './data/curriculum'
 import { completeScene, loadProgress, recordAnswer, saveProgress, type Progress } from './lib/progress'
 
 type View = 'map' | 'lesson' | 'drill' | 'results'
@@ -52,7 +52,7 @@ export default function App() {
     : view === 'lesson'
       ? <Lesson scene={scene} phrase={phrase} onDrill={() => setView('drill')} onMap={() => setView('map')} />
       : view === 'drill'
-        ? <Drill scene={scene} phrase={phrase} alternatives={scenes.flatMap((item) => item.phraseIds).map(findPhrase).filter((item): item is NonNullable<typeof item> => Boolean(item))} onComplete={finishDrill} onBack={() => setView('lesson')} />
+        ? <Drill scene={scene} phrase={phrase} alternatives={phrases} onComplete={finishDrill} onBack={() => setView('lesson')} />
         : <Results scene={scene} campaignDone={scene.id === 'shopping'} weak={!lastCorrect} onContinue={continueQuest} onRetry={() => setView('lesson')} onMap={() => setView('map')} />
 
   return (
