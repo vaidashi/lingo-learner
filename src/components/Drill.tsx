@@ -4,33 +4,50 @@ import type { Phrase, Scene } from '../data/curriculum'
 
 type DrillProps = { scene: Scene; phrase: Phrase; alternatives: Phrase[]; onComplete: (correct: boolean) => void; onBack: () => void }
 
+const drillLabel = (scene: Scene) => ({ match: 'Match it', listen: 'Listen & pick', assemble: 'Build the phrase', 'quick-reply': 'Quick reply' })[scene.drillType]
+
 export function Drill({ scene, phrase, alternatives, onComplete, onBack }: DrillProps) {
   const [selected, setSelected] = useState<string | null>(null)
+  const [built, setBuilt] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
   const options = useMemo(() => [phrase, ...alternatives.filter((item) => item.id !== phrase.id).slice(0, 3)].sort((a, b) => a.id.localeCompare(b.id)), [phrase, alternatives])
-  const correct = selected === phrase.id
+  const tokens = useMemo(() => phrase.spanish.split(' '), [phrase])
+  const tokenChoices = useMemo(() => tokens.map((token, index) => ({ token, index })).sort((a, b) => b.index - a.index), [tokens])
+  const correct = scene.drillType === 'assemble' ? built.map((item) => item.replace(/^\d+:/, '')).join(' ') === phrase.spanish : selected === phrase.id
+  const canSubmit = scene.drillType === 'assemble' ? built.length === tokens.length : Boolean(selected)
 
-  const submit = () => {
-    if (!selected) return
-    setSubmitted(true)
-  }
+  const submit = () => { if (canSubmit) setSubmitted(true) }
+  const chooseToken = (token: string, index: number) => { if (!submitted) setBuilt((current) => [...current, `${index}:${token}`]) }
+  const builtTokens = built.map((item) => item.replace(/^\d+:/, ''))
+  const used = new Set(built.map((item) => Number(item.split(':')[0])))
+  const prompt = scene.drillType === 'quick-reply' ? `Local: ${phrase.prompt}. How do you reply?` : scene.drillType === 'assemble' ? `Build: ${phrase.english}` : scene.drillType === 'listen' ? 'Listen, then choose the meaning:' : `Which phrase means: ${phrase.english}`
 
   return (
     <section className="screen drill-screen" aria-labelledby="drill-title">
       <div className="screen-topline"><button type="button" className="back-link light" onClick={onBack}>← Lesson</button><span>Arcade</span></div>
-      <p className="eyebrow">{scene.id} · listen & pick</p>
-      <h1 id="drill-title">Hear it.<br />Pick it.</h1>
-      <div className="drill-prompt"><p>Which phrase means:</p><strong>{phrase.english}</strong><AudioButton text={phrase.spanish} /></div>
-      <div className="answers" aria-label="Answer choices">
-        {options.map((option) => {
-          const answerState = !submitted ? selected === option.id ? 'selected' : '' : option.id === phrase.id ? 'correct' : option.id === selected ? 'incorrect' : ''
-          return <button key={option.id} type="button" className={`answer ${answerState}`} aria-pressed={selected === option.id} disabled={submitted} onClick={() => setSelected(option.id)}><span aria-hidden="true">{answerState === 'correct' ? '✓' : answerState === 'incorrect' ? '×' : selected === option.id ? '•' : '○'}</span>{option.spanish}</button>
-        })}
-      </div>
+      <p className="eyebrow">{scene.id} · {drillLabel(scene)}</p>
+      <h1 id="drill-title">{scene.drillType === 'assemble' ? 'Build it.' : 'Hear it.\nPick it.'}</h1>
+      <div className="drill-prompt"><p>{prompt}</p>{scene.drillType === 'listen' && <AudioButton text={phrase.spanish} />}{scene.drillType === 'quick-reply' && <strong>{phrase.english}</strong>}</div>
+      {scene.drillType === 'assemble' ? (
+        <>
+          <p className="assembly-answer" aria-live="polite">{builtTokens.length ? builtTokens.join(' ') : 'Choose the Spanish words in order.'}</p>
+          <div className="answers" aria-label="Spanish words">
+            {tokenChoices.map(({ token, index }) => <button key={`${token}-${index}`} type="button" className={`answer ${used.has(index) ? 'selected' : ''}`} disabled={used.has(index) || submitted} onClick={() => chooseToken(token, index)}><span aria-hidden="true">{used.has(index) ? '✓' : '○'}</span>{token}</button>)}
+          </div>
+        </>
+      ) : (
+        <div className="answers" aria-label="Answer choices">
+          {options.map((option) => {
+            const answerState = !submitted ? selected === option.id ? 'selected' : '' : option.id === phrase.id ? 'correct' : option.id === selected ? 'incorrect' : ''
+            const label = scene.drillType === 'listen' ? option.english : option.spanish
+            return <button key={option.id} type="button" className={`answer ${answerState}`} aria-pressed={selected === option.id} disabled={submitted} onClick={() => setSelected(option.id)}><span aria-hidden="true">{answerState === 'correct' ? '✓' : answerState === 'incorrect' ? '×' : selected === option.id ? '•' : '○'}</span>{label}</button>
+          })}
+        </div>
+      )}
       <div className="answer-feedback" aria-live="polite">
         {submitted && <p>{correct ? 'Correct! You understood it.' : `Not quite. “${phrase.spanish}” means “${phrase.english}.”`}</p>}
       </div>
-      {!submitted ? <button className="primary-action yellow" type="button" disabled={!selected} onClick={submit}>Check answer</button> : <button className="primary-action" type="button" onClick={() => onComplete(correct)}>{correct ? 'Continue' : 'Practice again'}</button>}
+      {!submitted ? <button className="primary-action yellow" type="button" disabled={!canSubmit} onClick={submit}>Check answer</button> : <button className="primary-action" type="button" onClick={() => onComplete(correct)}>Continue</button>}
     </section>
   )
 }

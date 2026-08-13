@@ -1,9 +1,9 @@
 import { AudioButton } from './AudioButton'
 import type { Phrase, Scene } from '../data/curriculum'
 
-type LessonProps = { scene: Scene; phrase: Phrase; onDrill: () => void; onMap: () => void }
+type LessonProps = { scene: Scene; phrase: Phrase; phrases: Phrase[]; onDrill: () => void; onMap: () => void }
 
-export function Lesson({ scene, phrase, onDrill, onMap }: LessonProps) {
+export function Lesson({ scene, phrase, phrases, onDrill, onMap }: LessonProps) {
   return (
     <section className="screen lesson-screen" aria-labelledby="lesson-title">
       <div className="screen-topline"><button type="button" className="back-link" onClick={onMap}>← Map</button><span>{scene.number} / 4</span></div>
@@ -18,6 +18,10 @@ export function Lesson({ scene, phrase, onDrill, onMap }: LessonProps) {
         <p>{phrase.english}</p>
         <AudioButton text={phrase.spanish} />
       </div>
+      <details className="phrase-list">
+        <summary>Scene phrasebook ({phrases.length})</summary>
+        {phrases.map((item) => <div key={item.id} className="phrase-list-item"><strong>{item.spanish}</strong><small>{item.english}</small><AudioButton text={item.spanish} /></div>)}
+      </details>
       <button className="primary-action blue" type="button" onClick={onDrill}>Start arcade drill</button>
     </section>
   )

@@ -24,7 +24,7 @@ export function QuestMap({ scenes, progress, onStart }: QuestMapProps) {
           )
         })}
       </div>
-      <p className="course-note">Level 1 · 50 essential words & phrases</p>
+      <p className="course-note">Starter Quest · first 50 Level 1 essentials</p>
       <button className="primary-action" type="button" onClick={() => onStart(currentScene)}>Start quest</button>
       <p className="planned-preview">Level 2 and 3 are planned previews—not locked content.</p>
     </section>

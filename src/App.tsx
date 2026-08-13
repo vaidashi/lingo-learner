@@ -3,19 +3,22 @@ import { Drill } from './components/Drill'
 import { Lesson } from './components/Lesson'
 import { OfflineStatus } from './components/OfflineStatus'
 import { QuestMap } from './components/QuestMap'
+import { Replay } from './components/Replay'
 import { Results } from './components/Results'
 import { findPhrase, phrases, scenes } from './data/curriculum'
 import { completeScene, loadProgress, recordAnswer, saveProgress, type Progress } from './lib/progress'
 
-type View = 'map' | 'lesson' | 'drill' | 'results'
+type View = 'map' | 'lesson' | 'drill' | 'replay' | 'results'
 
 export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [view, setView] = useState<View>('map')
   const [lastCorrect, setLastCorrect] = useState(true)
+  const [lastHinted, setLastHinted] = useState(false)
   const focusTarget = useRef<HTMLDivElement>(null)
   const scene = scenes.find((item) => item.id === progress.currentScene) ?? scenes[0]
-  const phrase = findPhrase(scene.phraseIds[0])!
+  const scheduledReview = phrases.find((item) => item.scene !== scene.id && progress.mastery[item.id]?.status === 'weak')
+  const phrase = scheduledReview ?? findPhrase(scene.phraseIds[0])!
 
   useEffect(() => { saveProgress(progress) }, [progress])
   useEffect(() => {
@@ -35,7 +38,15 @@ export default function App() {
 
   const finishDrill = (correct: boolean) => {
     setLastCorrect(correct)
-    setProgress((current) => recordAnswer(current, phrase.id, correct, false, 'listen'))
+    setLastHinted(false)
+    setProgress((current) => recordAnswer(current, phrase.id, correct, false, scene.drillType))
+    setView('replay')
+  }
+
+  const finishReplay = (hinted: boolean) => {
+    setLastHinted(hinted)
+    if (hinted) setProgress((current) => recordAnswer(current, phrase.id, true, true, scene.drillType))
+    if (!hinted && lastCorrect && scheduledReview && scene.id === 'shopping') setProgress((current) => recordAnswer(current, phrase.id, true, false, 'match'))
     setView('results')
   }
 
@@ -50,10 +61,12 @@ export default function App() {
   const screen = view === 'map'
     ? <QuestMap scenes={scenes} progress={progress} onStart={begin} />
     : view === 'lesson'
-      ? <Lesson scene={scene} phrase={phrase} onDrill={() => setView('drill')} onMap={() => setView('map')} />
+      ? <Lesson scene={scene} phrase={phrase} phrases={phrases.filter((item) => item.scene === scene.id)} onDrill={() => setView('drill')} onMap={() => setView('map')} />
       : view === 'drill'
         ? <Drill scene={scene} phrase={phrase} alternatives={phrases} onComplete={finishDrill} onBack={() => setView('lesson')} />
-        : <Results scene={scene} campaignDone={scene.id === 'shopping'} weak={!lastCorrect} onContinue={continueQuest} onRetry={() => setView('lesson')} onMap={() => setView('map')} />
+        : view === 'replay'
+          ? <Replay scene={scene} phrase={phrase} onFinish={finishReplay} />
+          : <Results scene={scene} campaignDone={scene.id === 'shopping'} weak={!lastCorrect || lastHinted} onContinue={continueQuest} onRetry={() => setView('lesson')} onMap={() => setView('map')} />
 
   return (
     <main className={`app-shell view-${view}`} aria-label="Spanish Starter Quest">

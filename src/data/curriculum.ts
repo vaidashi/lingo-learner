@@ -1,4 +1,5 @@
 export type SceneId = 'greetings' | 'cafe' | 'directions' | 'shopping'
+export type ActivityType = 'match' | 'listen' | 'assemble' | 'quick-reply'
 
 export type VocabularyItem = {
   id: string
@@ -19,6 +20,7 @@ export type Scene = {
   subtitle: string
   dialogue: Array<{ speaker: string; spanish: string; english: string }>
   phraseIds: string[]
+  drillType: ActivityType
 }
 
 const items = (scene: SceneId, pairs: Array<[string, string, string]>): VocabularyItem[] =>
@@ -65,10 +67,10 @@ export const phrases: Phrase[] = [
 const phraseIdsFor = (scene: SceneId) => phrases.filter((phrase) => phrase.scene === scene).map((phrase) => phrase.id)
 
 export const scenes: Scene[] = [
-  { id: 'greetings', number: 1, title: 'Say hello like a local', subtitle: 'Arrive with confidence.', phraseIds: phraseIdsFor('greetings'), dialogue: [{ speaker: 'You', spanish: 'Hola.', english: 'Hello.' }, { speaker: 'Local', spanish: '¡Hola! ¿Cómo estás?', english: 'Hi! How are you?' }, { speaker: 'You', spanish: 'Estoy bien, gracias.', english: 'I am well, thank you.' }] },
-  { id: 'cafe', number: 2, title: 'Order at the café', subtitle: 'Keep the conversation moving.', phraseIds: phraseIdsFor('cafe'), dialogue: [{ speaker: 'Barista', spanish: 'Buenos días.', english: 'Good morning.' }, { speaker: 'You', spanish: 'Un café, por favor.', english: 'A coffee, please.' }, { speaker: 'Barista', spanish: 'Claro. ¿Con leche?', english: 'Of course. With milk?' }] },
-  { id: 'directions', number: 3, title: 'Find your way', subtitle: 'Ask and understand simple directions.', phraseIds: phraseIdsFor('directions'), dialogue: [{ speaker: 'You', spanish: 'Perdón, ¿dónde está el baño?', english: 'Excuse me, where is the bathroom?' }, { speaker: 'Local', spanish: 'Todo recto y a la derecha.', english: 'Straight ahead and to the right.' }] },
-  { id: 'shopping', number: 4, title: 'Shop with ease', subtitle: 'Ask price, size, and payment questions.', phraseIds: phraseIdsFor('shopping'), dialogue: [{ speaker: 'You', spanish: '¿Cuánto cuesta?', english: 'How much does it cost?' }, { speaker: 'Clerk', spanish: 'Veinte dólares.', english: 'Twenty dollars.' }, { speaker: 'You', spanish: '¿Acepta tarjeta?', english: 'Do you take cards?' }] },
+  { id: 'greetings', number: 1, title: 'Say hello like a local', subtitle: 'Arrive with confidence.', phraseIds: phraseIdsFor('greetings'), drillType: 'match', dialogue: [{ speaker: 'You', spanish: 'Hola.', english: 'Hello.' }, { speaker: 'Local', spanish: '¡Hola! ¿Cómo estás?', english: 'Hi! How are you?' }, { speaker: 'You', spanish: 'Estoy bien, gracias.', english: 'I am well, thank you.' }] },
+  { id: 'cafe', number: 2, title: 'Order at the café', subtitle: 'Keep the conversation moving.', phraseIds: phraseIdsFor('cafe'), drillType: 'listen', dialogue: [{ speaker: 'Barista', spanish: 'Buenos días.', english: 'Good morning.' }, { speaker: 'You', spanish: 'Un café, por favor.', english: 'A coffee, please.' }, { speaker: 'Barista', spanish: 'Claro. ¿Con leche?', english: 'Of course. With milk?' }] },
+  { id: 'directions', number: 3, title: 'Find your way', subtitle: 'Ask and understand simple directions.', phraseIds: phraseIdsFor('directions'), drillType: 'assemble', dialogue: [{ speaker: 'You', spanish: 'Perdón, ¿dónde está el baño?', english: 'Excuse me, where is the bathroom?' }, { speaker: 'Local', spanish: 'Todo recto y a la derecha.', english: 'Straight ahead and to the right.' }] },
+  { id: 'shopping', number: 4, title: 'Shop with ease', subtitle: 'Ask price, size, and payment questions.', phraseIds: phraseIdsFor('shopping'), drillType: 'quick-reply', dialogue: [{ speaker: 'You', spanish: '¿Cuánto cuesta?', english: 'How much does it cost?' }, { speaker: 'Clerk', spanish: 'Veinte dólares.', english: 'Twenty dollars.' }, { speaker: 'You', spanish: '¿Acepta tarjeta?', english: 'Do you take cards?' }] },
 ]
 
 export const findPhrase = (id: string) => phrases.find((phrase) => phrase.id === id)
