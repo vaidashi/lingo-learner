@@ -61,7 +61,11 @@ export default function App() {
     const index = scenes.findIndex((item) => item.id === scene.id)
     const nextScene = scenes[index + 1]
     setProgress((current) => completeScene(current, scene.id, nextScene?.id))
-    if (nextScene) setView('lesson')
+    if (nextScene) {
+      setDrillIndex(0)
+      setCorrectAnswers(0)
+      setView('lesson')
+    }
     else setView('map')
   }
 
