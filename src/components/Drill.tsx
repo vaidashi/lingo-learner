@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import { AudioButton } from './AudioButton'
 import type { Phrase, Scene } from '../data/curriculum'
 
-type DrillProps = { scene: Scene; phrase: Phrase; alternatives: Phrase[]; onComplete: (correct: boolean) => void; onBack: () => void }
+type DrillProps = { scene: Scene; phrase: Phrase; alternatives: Phrase[]; questionNumber: number; questionTotal: number; onComplete: (correct: boolean) => void; onBack: () => void }
 
 const drillLabel = (scene: Scene) => ({ match: 'Match it', listen: 'Listen & pick', assemble: 'Build the phrase', 'quick-reply': 'Quick reply' })[scene.drillType]
 
-export function Drill({ scene, phrase, alternatives, onComplete, onBack }: DrillProps) {
+export function Drill({ scene, phrase, alternatives, questionNumber, questionTotal, onComplete, onBack }: DrillProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [built, setBuilt] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
@@ -25,7 +25,7 @@ export function Drill({ scene, phrase, alternatives, onComplete, onBack }: Drill
   return (
     <section className="screen drill-screen" aria-labelledby="drill-title">
       <div className="screen-topline"><button type="button" className="back-link light" onClick={onBack}>← Lesson</button><span>Arcade</span></div>
-      <p className="eyebrow">{scene.id} · {drillLabel(scene)}</p>
+      <p className="eyebrow">{scene.id} · {drillLabel(scene)} · {questionNumber} / {questionTotal}</p>
       <h1 id="drill-title">{scene.drillType === 'assemble' ? 'Build it.' : 'Hear it.\nPick it.'}</h1>
       <div className="drill-prompt"><p>{prompt}</p>{scene.drillType === 'listen' && <AudioButton text={phrase.spanish} />}{scene.drillType === 'quick-reply' && <strong>{phrase.english}</strong>}</div>
       {scene.drillType === 'assemble' ? (

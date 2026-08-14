@@ -15,10 +15,13 @@ export default function App() {
   const [view, setView] = useState<View>('map')
   const [lastCorrect, setLastCorrect] = useState(true)
   const [lastHinted, setLastHinted] = useState(false)
+  const [drillIndex, setDrillIndex] = useState(0)
+  const [correctAnswers, setCorrectAnswers] = useState(0)
   const focusTarget = useRef<HTMLDivElement>(null)
   const scene = scenes.find((item) => item.id === progress.currentScene) ?? scenes[0]
-  const scheduledReview = phrases.find((item) => item.scene !== scene.id && progress.mastery[item.id]?.status === 'weak')
-  const phrase = scheduledReview ?? findPhrase(scene.phraseIds[0])!
+  const scheduledReview = drillIndex === 0 ? phrases.find((item) => item.scene !== scene.id && progress.mastery[item.id]?.status === 'weak') : undefined
+  const checkpointPhrases = scene.phraseIds.slice(0, 3).map((id) => findPhrase(id)!)
+  const phrase = scheduledReview ?? checkpointPhrases[drillIndex]
 
   useEffect(() => { saveProgress(progress) }, [progress])
   useEffect(() => {
@@ -33,6 +36,8 @@ export default function App() {
 
   const begin = (nextScene = scene) => {
     setProgress((current) => ({ ...current, currentScene: nextScene.id }))
+    setDrillIndex(0)
+    setCorrectAnswers(0)
     setView('lesson')
   }
 
@@ -40,7 +45,9 @@ export default function App() {
     setLastCorrect(correct)
     setLastHinted(false)
     setProgress((current) => recordAnswer(current, phrase.id, correct, false, scene.drillType))
-    setView('replay')
+    if (correct) setCorrectAnswers((current) => current + 1)
+    if (drillIndex < checkpointPhrases.length - 1) setDrillIndex((current) => current + 1)
+    else setView('replay')
   }
 
   const finishReplay = (hinted: boolean) => {
@@ -63,17 +70,17 @@ export default function App() {
     : view === 'lesson'
       ? <Lesson scene={scene} phrase={phrase} phrases={phrases.filter((item) => item.scene === scene.id)} vocabulary={vocabulary.filter((item) => item.scene === scene.id)} onDrill={() => setView('drill')} onMap={() => setView('map')} />
       : view === 'drill'
-        ? <Drill scene={scene} phrase={phrase} alternatives={phrases} onComplete={finishDrill} onBack={() => setView('lesson')} />
+        ? <Drill scene={scene} phrase={phrase} alternatives={phrases} questionNumber={drillIndex + 1} questionTotal={checkpointPhrases.length} onComplete={finishDrill} onBack={() => setView('lesson')} />
         : view === 'replay'
           ? <Replay scene={scene} phrase={phrase} onFinish={finishReplay} />
-          : <Results scene={scene} campaignDone={scene.id === 'shopping'} weak={!lastCorrect || lastHinted} onContinue={continueQuest} onRetry={() => setView('lesson')} onMap={() => setView('map')} />
+          : <Results scene={scene} campaignDone={scene.id === 'shopping'} correctAnswers={correctAnswers} totalAnswers={checkpointPhrases.length} weak={!lastCorrect || lastHinted} onContinue={continueQuest} onRetry={() => begin(scene)} onMap={() => setView('map')} />
 
   return (
     <main className={`app-shell view-${view}`} aria-label="Spanish Starter Quest">
       <div className="phone-frame">
         <div className="status-bar"><span>9:41</span><span aria-hidden="true">▭ ▰</span></div>
         <div ref={focusTarget} tabIndex={-1} className="focus-target">{screen}</div>
-        <OfflineStatus />
+        <div className="utility-bar"><OfflineStatus /></div>
       </div>
     </main>
   )
