@@ -23,5 +23,7 @@ describe('Starter Quest campaign flow', () => {
     expect(screen.getByRole('button', { name: /continue/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }))
     expect(screen.getByText(/greetings · match it · 2 \/ 3/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^mucho gusto\.$/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /check answer/i })).toBeDisabled()
   })
 })

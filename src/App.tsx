@@ -70,7 +70,7 @@ export default function App() {
     : view === 'lesson'
       ? <Lesson scene={scene} phrase={phrase} phrases={phrases.filter((item) => item.scene === scene.id)} vocabulary={vocabulary.filter((item) => item.scene === scene.id)} onDrill={() => setView('drill')} onMap={() => setView('map')} />
       : view === 'drill'
-        ? <Drill scene={scene} phrase={phrase} alternatives={phrases} questionNumber={drillIndex + 1} questionTotal={checkpointPhrases.length} onComplete={finishDrill} onBack={() => setView('lesson')} />
+        ? <Drill key={`${scene.id}-${phrase.id}-${drillIndex}`} scene={scene} phrase={phrase} alternatives={phrases} questionNumber={drillIndex + 1} questionTotal={checkpointPhrases.length} onComplete={finishDrill} onBack={() => setView('lesson')} />
         : view === 'replay'
           ? <Replay scene={scene} phrase={phrase} onFinish={finishReplay} />
           : <Results scene={scene} campaignDone={scene.id === 'shopping'} correctAnswers={correctAnswers} totalAnswers={checkpointPhrases.length} weak={!lastCorrect || lastHinted} onContinue={continueQuest} onRetry={() => begin(scene)} onMap={() => setView('map')} />

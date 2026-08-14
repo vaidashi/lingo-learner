@@ -10,7 +10,12 @@ export function Drill({ scene, phrase, alternatives, questionNumber, questionTot
   const [selected, setSelected] = useState<string | null>(null)
   const [built, setBuilt] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
-  const options = useMemo(() => [phrase, ...alternatives.filter((item) => item.id !== phrase.id).slice(0, 3)].sort((a, b) => a.id.localeCompare(b.id)), [phrase, alternatives])
+  const options = useMemo(() => {
+    const candidates = alternatives.filter((item) => item.scene === phrase.scene && item.id !== phrase.id)
+    const start = (questionNumber - 1) % candidates.length
+    const distractors = Array.from({ length: Math.min(3, candidates.length) }, (_, offset) => candidates[(start + offset) % candidates.length])
+    return [phrase, ...distractors].sort((a, b) => a.id.localeCompare(b.id))
+  }, [phrase, alternatives, questionNumber])
   const tokens = useMemo(() => phrase.spanish.split(' '), [phrase])
   const tokenChoices = useMemo(() => tokens.map((token, index) => ({ token, index })).sort((a, b) => b.index - a.index), [tokens])
   const correct = scene.drillType === 'assemble' ? built.map((item) => item.replace(/^\d+:/, '')).join(' ') === phrase.spanish : selected === phrase.id
@@ -18,6 +23,7 @@ export function Drill({ scene, phrase, alternatives, questionNumber, questionTot
 
   const submit = () => { if (canSubmit) setSubmitted(true) }
   const chooseToken = (token: string, index: number) => { if (!submitted) setBuilt((current) => [...current, `${index}:${token}`]) }
+  const undoToken = () => { if (!submitted) setBuilt((current) => current.slice(0, -1)) }
   const builtTokens = built.map((item) => item.replace(/^\d+:/, ''))
   const used = new Set(built.map((item) => Number(item.split(':')[0])))
   const prompt = scene.drillType === 'quick-reply' ? `Local: ${phrase.prompt}. How do you reply?` : scene.drillType === 'assemble' ? `Build: ${phrase.english}` : scene.drillType === 'listen' ? 'Listen, then choose the meaning:' : `Which phrase means: ${phrase.english}`
@@ -31,6 +37,7 @@ export function Drill({ scene, phrase, alternatives, questionNumber, questionTot
       {scene.drillType === 'assemble' ? (
         <>
           <p className="assembly-answer" aria-live="polite">{builtTokens.length ? builtTokens.join(' ') : 'Choose the Spanish words in order.'}</p>
+          {built.length > 0 && <button className="undo-action" type="button" onClick={undoToken}>Undo last word</button>}
           <div className="answers" aria-label="Spanish words">
             {tokenChoices.map(({ token, index }) => <button key={`${token}-${index}`} type="button" className={`answer ${used.has(index) ? 'selected' : ''}`} disabled={used.has(index) || submitted} onClick={() => chooseToken(token, index)}><span aria-hidden="true">{used.has(index) ? '✓' : '○'}</span>{token}</button>)}
           </div>
