@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { allMissions } from '../data/campaign'
+import { createInitialProgress } from '../lib/progress'
 
 vi.mock('virtual:pwa-register', () => ({ registerSW: vi.fn() }))
 
@@ -8,34 +10,33 @@ import App from '../App'
 describe('Starter Quest campaign flow', () => {
   beforeEach(() => localStorage.clear())
 
-  it('starts the greetings scene and gives keyboard-visible drill feedback', () => {
+  it('starts a mission, keeps answers selectable, and gives clear feedback', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: /start quest/i }))
+    fireEvent.click(screen.getByRole('button', { name: /say hello like a local/i }))
     expect(screen.getByRole('heading', { name: /say hello like a local/i })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /start arcade drill/i }))
-    expect(screen.getByRole('heading', { name: /hear it\.\s*pick it/i })).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: /start mission/i }))
+    expect(screen.getByRole('heading', { name: /choose your\s+spanish/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /check answer/i })).toBeDisabled()
 
-    fireEvent.click(screen.getByRole('button', { name: /^hola, ¿cómo estás\?$/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^hola\.$/i }))
     expect(screen.getByRole('button', { name: /check answer/i })).toBeEnabled()
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }))
     expect(screen.getByText(/correct!/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /continue/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^continue$/i }))
-    expect(screen.getByText(/greetings · match it · 2 \/ 3/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^mucho gusto\.$/i })).toBeEnabled()
+    expect(screen.getByText(/listen\. pick\./i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /check answer/i })).toBeDisabled()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: /^mucho gusto\.$/i }))
-    fireEvent.click(screen.getByRole('button', { name: /check answer/i }))
-    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }))
-    fireEvent.click(screen.getByRole('button', { name: /^buenos días\.$/i }))
-    fireEvent.click(screen.getByRole('button', { name: /check answer/i }))
-    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }))
-    fireEvent.click(screen.getByRole('button', { name: /i said it from memory/i }))
-    fireEvent.click(screen.getByRole('button', { name: /next mission/i }))
-    fireEvent.click(screen.getByRole('button', { name: /start arcade drill/i }))
+  it('does not require a checkpoint before opening the next chapter', () => {
+    const progress = createInitialProgress()
+    progress.completedMissionIds = allMissions.slice(0, 8).map((mission) => mission.id)
+    progress.currentMissionId = 'stay-navigate.1'
+    localStorage.setItem('level-1-progress-v2', JSON.stringify(progress))
 
-    expect(screen.getByText(/cafe · listen & pick · 1 \/ 3/i)).toBeInTheDocument()
+    render(<App />)
+    expect(screen.getByRole('button', { name: /check into your stay/i })).toBeEnabled()
+    expect(screen.getAllByRole('button', { name: /mixed checkpoint/i }).some((button) => !button.hasAttribute('disabled'))).toBe(true)
   })
 })
