@@ -134,3 +134,4 @@ export const allMissions = [...starterQuest, ...chapters.flatMap((chapter) => ch
 export const normalMissions = allMissions.filter((mission) => mission.kind === 'prologue' || mission.kind === 'travel' || mission.kind === 'everyday')
 export const findMission = (id: string) => allMissions.find((mission) => mission.id === id)
 export const findItem = (id: string) => allMissions.flatMap((mission) => mission.items).find((item) => item.id === id)
+export const findMissionForItem = (itemId: string) => allMissions.find((mission) => mission.items.some((item) => item.id === itemId))

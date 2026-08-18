@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { allMissions, capstone, chapters, findItem, findMission, normalMissions, starterQuest, type Mission } from './data/campaign'
 import { canPersistProgress, completeMission, loadProgress, recordAnswer, saveMissionSession, saveProgress, type AnswerOutcome, type Progress } from './lib/progress'
 import { scheduleMission, type ScheduledQuestion } from './lib/scheduler'
+import { answerOptionsFor } from './lib/questionOptions'
 import { AudioButton } from './components/AudioButton'
 import { OfflineStatus } from './components/OfflineStatus'
 
@@ -18,15 +19,6 @@ const available = (progress: Progress, mission: Mission) => allMissions
   .slice(0, missionIndex(mission.id))
   .filter((entry) => entry.kind !== 'checkpoint')
   .every((entry) => progress.completedMissionIds.includes(entry.id))
-const optionsFor = (mission: Mission, itemId: string, questionId: string) => {
-  const questionNumber = Number(questionId.split('.').at(-1) ?? 1) - 1
-  const options = mission.items
-  const current = options.findIndex((item) => item.id === itemId)
-  const targetPosition = (questionNumber + Math.floor(questionNumber / options.length)) % options.length
-  const start = (current - targetPosition + options.length) % options.length
-  return Array.from({ length: options.length }, (_, index) => options[(start + index) % options.length])
-}
-
 export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [view, setView] = useState<View>('map')
@@ -46,7 +38,7 @@ export default function App() {
   const scheduled = sessionSchedule.length ? sessionSchedule : generatedSchedule
   const question = scheduled[questionIndex]
   const item = findItem(question?.itemId) ?? mission.items[0]
-  const options = optionsFor(mission, item.id, question?.id ?? '0')
+  const options = answerOptionsFor(mission, item.id, question?.id ?? '0', question?.review ?? false)
   const tokens = item.spanish.split(' ')
 
   useEffect(() => { if (canPersistProgress()) saveProgress(progress) }, [progress])

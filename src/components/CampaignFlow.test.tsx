@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { allMissions } from '../data/campaign'
 import { createInitialProgress } from '../lib/progress'
@@ -8,7 +8,7 @@ vi.mock('virtual:pwa-register', () => ({ registerSW: vi.fn() }))
 import App from '../App'
 
 describe('Starter Quest campaign flow', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => { cleanup(); localStorage.clear() })
 
   it('starts a mission, keeps answers selectable, and gives clear feedback', () => {
     render(<App />)
@@ -38,5 +38,21 @@ describe('Starter Quest campaign flow', () => {
     render(<App />)
     expect(screen.getByRole('button', { name: /check into your stay/i })).toBeEnabled()
     expect(screen.getAllByRole('button', { name: /mixed checkpoint/i }).some((button) => !button.hasAttribute('disabled'))).toBe(true)
+  })
+
+  it('uses answer choices from the source mission for an adaptive review', () => {
+    const progress = createInitialProgress()
+    progress.completedMissionIds = ['starter.1', 'starter.2']
+    progress.currentMissionId = 'starter.3'
+    progress.reviewObligations = [{ itemId: 'starter.2.item.1', createdFor: 'starter.2', dueBy: 2, variantsSeen: ['match'] }]
+    progress.sessions = { 'starter.3': { missionId: 'starter.3', cursor: 8 } }
+    localStorage.setItem('level-1-progress-v2', JSON.stringify(progress))
+
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /find your way/i }))
+    fireEvent.click(screen.getByRole('button', { name: /start mission/i }))
+
+    expect(screen.getByText(/adaptive review/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'A coffee, please.' })).toBeInTheDocument()
   })
 })
