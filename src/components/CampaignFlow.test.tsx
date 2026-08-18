@@ -55,4 +55,24 @@ describe('Starter Quest campaign flow', () => {
     expect(screen.getByText(/adaptive review/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'A coffee, please.' })).toBeInTheDocument()
   })
+
+  it('shows the English phrase to match in a mixed checkpoint', () => {
+    const checkpointId = 'stay-navigate.checkpoint'
+    const progress = createInitialProgress()
+    progress.completedMissionIds = allMissions
+      .slice(0, allMissions.findIndex((mission) => mission.id === checkpointId))
+      .filter((mission) => mission.kind !== 'checkpoint')
+      .map((mission) => mission.id)
+    progress.currentMissionId = checkpointId
+    progress.sessions = { [checkpointId]: { missionId: checkpointId, cursor: 3 } }
+    localStorage.setItem('level-1-progress-v2', JSON.stringify(progress))
+
+    render(<App />)
+    const availableCheckpoints = screen.getAllByRole('button', { name: /mixed checkpoint/i }).filter((button) => !button.hasAttribute('disabled'))
+    fireEvent.click(availableCheckpoints[1])
+    fireEvent.click(screen.getByRole('button', { name: /start mission/i }))
+
+    expect(screen.getByRole('heading', { name: /choose your\s+spanish/i })).toBeInTheDocument()
+    expect(screen.getByText('We are students.')).toBeInTheDocument()
+  })
 })
